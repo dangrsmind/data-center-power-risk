@@ -1,0 +1,29 @@
+name: National permit research
+on:
+  push:
+    branches: [research/national-permit-acquisition]
+    paths:
+      - 'research/national_permits/**'
+      - '.github/workflows/national-permit-research.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate Python syntax
+        run: python3 -m py_compile research/national_permits/collect.py
+      - name: Acquire public candidate records
+        run: python3 research/national_permits/collect.py
+      - name: Upload research results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-permit-candidates
+          path: acquisition-output/
+          retention-days: 3
+          if-no-files-found: warn
