@@ -1,0 +1,30 @@
+name: Global census acquisition
+on:
+  push:
+    branches: [research/global-census-acquisition]
+    paths:
+      - 'research/global_census/**'
+      - '.github/workflows/global-census-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate syntax
+        run: python3 -m py_compile research/global_census/collect.py
+      - name: Retrieve and audit public source snapshots in memory
+        run: python3 research/global_census/collect.py --report census-summary.json
+      - name: Upload aggregate diagnostics only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: census-aggregate-diagnostics
+          path: census-summary.json
+          retention-days: 3
+          if-no-files-found: warn
